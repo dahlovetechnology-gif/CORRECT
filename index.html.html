@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2FA Registration with OTP</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f1f1;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 400px;
+      margin: 50px auto;
+      background: white;
+      padding: 30px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 10px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+    .back-btn {
+      background-color: red;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Screen 0: Registration -->
+<div class="container" id="screen0">
+  <h2>Create Account</h2>
+  <input type="text" id="fullname" placeholder="Full Name">
+  <input type="email" id="regemail" placeholder="Email">
+  <input type="text" id="phone" placeholder="Phone Number">
+  <input type="password" id="regpassword" placeholder="Password">
+  <button onclick="sendOTP()">Register</button>
+  <button class="back-btn" onclick="showScreen('screen1')">Back</button>
+</div>
+
+<!-- Screen 1: Welcome -->
+<div class="container" id="screen1" style="display:none; text-align:center;">
+  <img src="data:image/jpeg;base64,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">
+  <h2>Welcome!</h2>
+  <p style="font-size: 14px; color: #333;">
+    Welcome to my project website, <strong>'Design and Development of a Multi-Factor Authentication Method for Preventing Data Leakage on Mobile Networks.'</strong><br><br>
+    I'm <strong>OLATUNJI TAIWO</strong>. This platform showcases my research and solution to enhance mobile network security. <br>
+    <strong>Explore and learn with me!</strong>
+  </p>
+  <button onclick="showScreen('screen0')">Create Account</button>
+</div>
+
+<!-- Screen 2: OTP Verification -->
+<div class="container" id="screen2" style="display:none;">
+  <h2>Verify Your Email</h2>
+  <p>We have sent a 6-digit OTP to your email address.</p>
+  <input type="text" id="otpInput" placeholder="Enter OTP">
+  <button onclick="verifyOTP()">Verify</button>
+  <button class="back-btn" onclick="showScreen('screen0')">Back</button>
+</div>
+
+<!-- Screen 3: Access Granted / Dashboard -->
+<div class="container" id="screen3" style="display:none;">
+  <h2>User Dashboard</h2>
+  <p>Upload your files (PDF, DOCX, PPT, JPEG, etc):</p>
+  <input type="file" id="fileUpload" multiple>
+  <button onclick="handleFileUpload()">Upload</button>
+  <div id="fileList" style="margin-top:20px;"></div>
+  <button class="back-btn" onclick="showScreen('screen1')">Logout</button>
+</div>
+
+<script>
+  let generatedOTP = null;
+  let registeredEmail = "";
+
+  function showScreen(id) {
+    const screens = ['screen0', 'screen1', 'screen2', 'screen3'];
+    screens.forEach(s => document.getElementById(s).style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+  }
+
+  function sendOTP() {
+    const email = document.getElementById('regemail').value;
+    const fullname = document.getElementById('fullname').value;
+    const phone = document.getElementById('phone').value;
+    const password = document.getElementById('regpassword').value;
+
+    if (!fullname || !email || !phone || !password) {
+      alert('All fields are required.');
+      return;
+    }
+
+    registeredEmail = email;
+    generatedOTP = Math.floor(100000 + Math.random() * 900000);
+
+    fetch('http://localhost:3000/send-otp', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        email: email,
+        otp: generatedOTP
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        alert("OTP sent to your email.");
+        showScreen('screen2');
+      } else {
+        alert("Failed to send OTP: " + data.error);
+      }
+    })
+    .catch(error => {
+      alert("Failed to send OTP: " + error);
+    });
+  }
+
+  function verifyOTP() {
+    const enteredOTP = document.getElementById('otpInput').value;
+    if (enteredOTP == generatedOTP) {
+      alert("Email verified successfully. Access granted.");
+      showScreen('screen3');
+    } else {
+      alert('Incorrect OTP. Try again.');
+    }
+  }
+
+  function handleFileUpload() {
+    const fileInput = document.getElementById('fileUpload');
+    const fileList = document.getElementById('fileList');
+    fileList.innerHTML = "";
+
+    if (fileInput.files.length === 0) {
+      alert("Please select a file to upload.");
+      return;
+    }
+
+    for (const file of fileInput.files) {
+      const item = document.createElement("p");
+      item.textContent = `Uploaded: ${file.name} (${(file.size/1024).toFixed(2)} KB)`;
+      fileList.appendChild(item);
+    }
+
+    alert("File uploaded (simulated). In production, connect to a server or cloud storage.");
+  }
+
+  showScreen('screen1');
+</script>
+
+</body>
+</html>
